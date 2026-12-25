@@ -2,15 +2,29 @@ import { useState } from 'react'
 
 const invitationBaseUrl = 'https://hari-rara.vercel.app/'
 
-function createInvitationMessage(name) {
+function capitalizeFirstLetter(value) {
+  return value.charAt(0).toLocaleUpperCase('id') + value.slice(1)
+}
+
+function capitalizeWords(value) {
+  return value
+    .split(/\s+/)
+    .map(capitalizeFirstLetter)
+    .join(' ')
+}
+
+function createInvitationMessage(name, address) {
   const invitationUrl = new URL(invitationBaseUrl)
   invitationUrl.searchParams.set('to', name)
+  if (address) {
+    invitationUrl.searchParams.set('address', address)
+  }
 
   return `Assalamu'alaikum Warahmatullahi Wabarakaatuh
 
 Maha Suci Allah SWT dengan segala Kebesaran-Nya yang telah menciptakan makhluk-Nya berpasang-pasangan, melalui pesan ini kami ingin menyampaikan kabar bahagia atas pernikahan kami:
 
-Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i *${name}* untuk menghadiri acara Pernikahan.
+Tanpa mengurangi rasa hormat, perkenankan kami mengundang Bapak/Ibu/Saudara/i *${name}* di ${address || 'tempat'} untuk menghadiri acara Pernikahan.
 
 Andi Saphira Azzahra
 &
@@ -37,10 +51,16 @@ Terimakasih banyak atas perhatiannya`
 
 function App() {
   const [name, setName] = useState('')
+  const [address, setAddress] = useState('')
   const [copyStatus, setCopyStatus] = useState('')
   const trimmedName = name.trim()
+  const formattedName = trimmedName ? capitalizeFirstLetter(trimmedName) : ''
+  const trimmedAddress = address.trim()
+  const formattedAddress = trimmedAddress
+    ? capitalizeWords(trimmedAddress)
+    : ''
   const invitationMessage = trimmedName
-    ? createInvitationMessage(trimmedName)
+    ? createInvitationMessage(formattedName, formattedAddress)
     : ''
 
   async function handleSubmit(event) {
@@ -92,6 +112,23 @@ function App() {
               placeholder="Contoh: Bapak Ahmad sekeluarga"
               required
               value={name}
+            />
+            <label
+              className="mb-2 mt-4 block text-sm font-medium text-stone-700"
+              htmlFor="guest-address"
+            >
+              Alamat
+            </label>
+            <input
+              autoComplete="street-address"
+              className="w-full rounded-xl border border-stone-300 px-4 py-3 text-base outline-none transition placeholder:text-stone-400 focus:border-rose-500 focus:ring-4 focus:ring-rose-100"
+              id="guest-address"
+              onChange={(event) => {
+                setAddress(event.target.value)
+                setCopyStatus('')
+              }}
+              placeholder="Contoh: Jl Ahmad Yani"
+              value={address}
             />
             <button
               className="mt-4 w-full rounded-xl bg-rose-700 px-5 py-3 font-semibold text-white transition hover:bg-rose-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700 disabled:cursor-not-allowed disabled:bg-stone-300"
